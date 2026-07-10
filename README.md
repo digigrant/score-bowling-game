@@ -1,7 +1,12 @@
 # score-bowling-game
 
-A small Python library that scores a ten-pin bowling game. No UI — just scoring
-logic, input validation, and a pytest suite.
+A small Python library that scores a ten-pin bowling game.
+
+Features:
+- scoring logic for complete and incomplete games
+- validation for input, rolls, frames
+- configurable pytest suite with 30 tests, including 2 property-based tests using Hypothesis
+- installation scripts for easy setup in Powershell or Bash
 
 ## Install
 
@@ -9,30 +14,30 @@ Run the installer script for your shell — it creates a `.venv` virtual
 environment and installs the project into it (with pytest as a dev
 dependency). Safe to re-run.
 
-```bash
-# macOS/Linux/Git Bash
-./install.sh
-```
-
+Powershell 🪟
 ```powershell
-# Windows PowerShell
 .\install.ps1
 ```
 
-The scripts install into `.venv` but don't activate it for you — that's a
-shell environment change and can't reliably persist from inside a script
-you just ran as a subprocess. Activate it yourself afterward:
+Bash 🍎🐧
+```bash
+./install.sh
+```
+
+*Note: The scripts install into `.venv` but don't activate it for you.*
+
+Activate it yourself afterward:
+
+```powershell
+.venv\Scripts\Activate.ps1      # PowerShell
+```
 
 ```bash
 source .venv/Scripts/activate   # Git Bash on Windows
 source .venv/bin/activate       # macOS/Linux
 ```
 
-```powershell
-.venv\Scripts\Activate.ps1      # PowerShell
-```
-
-Or skip the scripts and install manually:
+(You can also skip the scripts and install manually:)
 
 ```bash
 python -m venv .venv
@@ -55,7 +60,7 @@ score_game(rolls)
 
 ## Input format (Option B: flat list of rolls)
 
-`score_game` takes a single flat, ordered list of roll strings — not grouped
+`score_game` takes a single flat, ordered list of roll strings, not grouped
 into frames. The caller doesn't need to know frame boundaries; the scorer
 figures out where each frame starts and ends.
 
@@ -81,11 +86,11 @@ Example: `["8", "/", "5", "4", "9", "0", "X", "X", "5", "/", "5", "3", "6", "3",
 
 `score_game` returns a list of exactly 10 cumulative scores, one per frame.
 
-## Partial games
+### Partial games
 
 `score_game` accepts an in-progress game (fewer rolls than a complete game
 requires). A frame is scored as soon as enough rolls exist to fully resolve
-it — including any bonus rolls a strike or spare depends on. Frames that
+it, including any bonus rolls a strike or spare depends on. Frames that
 can't be scored yet, and every frame after them, are returned as `None`.
 
 ```python
@@ -93,9 +98,7 @@ score_game(["8", "/", "5"])   # [15, None, None, None, None, None, None, None, N
 score_game(["X"])             # [None, None, None, None, None, None, None, None, None, None]
 ```
 
-Once you have the remaining rolls, call `score_game` again with the full
-(or further-extended) list — this function is stateless and always scores
-from scratch.
+`score_game` is stateless and always calculates scores from scratch. Take your time, finish your game, and call the function again with the full list.
 
 ## Validation
 
@@ -124,12 +127,18 @@ This keeps the input notation unambiguous, so `score_game` raises
 pytest -v
 ```
 
-The suite (`tests/test_scorer.py`) covers the example game, a perfect game
-(300), an all-spares game, all-open-frames, each 10th-frame variant
-(strike/spare/open), partial-game scoring, and the validation rules above.
+`tests/test_scorer.py` - 28 base tests which cover a variety of scenarios, including:
+- the example game
+- perfect game (300)
+- all-spares game
+- all open frames
+- all gutter balls 😭
+- each 10th-frame variant (strike/spare/open)
+- partial-game scoring
+- validation rules above
 
-`tests/test_property_based.py` adds [Hypothesis](https://hypothesis.readthedocs.io/)
-property tests, each generating 100 random examples by default:
+`tests/test_property_based.py` - adds 2 [Hypothesis](https://hypothesis.readthedocs.io/)
+property-based tests, each generating 100 random examples by default:
 
 - **Complete games**: random but rule-valid complete games (random mixes of
   strikes, spares, and open frames, including all three 10th-frame variants),
@@ -143,31 +152,32 @@ property tests, each generating 100 random examples by default:
   (untruncated) game scores that same frame.
 
 These are slower and randomized, so they're tagged with the `property`
-marker. Skip them for a fast feedback loop:
+marker. You can filter them out for a fast feedback loop:
 
 ```bash
 pytest -m "not property"
 ```
 
-Control how many examples each property test runs with `--property-runs`
+You can also control how many examples each property test runs with `--property-runs`
 (default 100, capped at 10000):
 
 ```bash
-pytest tests/test_property_based.py --property-runs=1000
+pytest --property-runs=1000
 ```
 
 Each property test also prints up to 5 of its generated inputs (or all of
 them, if run fewer than 5 times) plus the total number of examples it ran,
 so you can see the randomization at work. Pytest captures stdout for
-passing tests by default, so add `-s` to see it:
+passing tests by default, so you won't see this unless you add `-s`:
 
 ```bash
-pytest tests/test_property_based.py -s
+pytest -s
 ```
 
 ## CI / branch setup
+- `.github/workflows/tests.yml` runs the pytest suite on every pull request targeting `main`.
+- `main` is protected: direct pushes are blocked, and merging requires the `test` check to pass (see repo Settings → Branches for the exact rule). Check the Actions tab for some examples of PRs I merged.
 
-- `.github/workflows/tests.yml` runs the pytest suite on every push to the
-  `dev` branch and on every pull request targeting `main`.
-- `main` is protected: direct pushes are blocked, and merging requires the
-  `test` check to pass (see repo Settings → Branches for the exact rule).
+# Thank you for taking the time to look!
+
+Author: Grant Joyner (gejoyner@outlook.com)
