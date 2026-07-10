@@ -128,6 +128,43 @@ The suite (`tests/test_scorer.py`) covers the example game, a perfect game
 (300), an all-spares game, all-open-frames, each 10th-frame variant
 (strike/spare/open), partial-game scoring, and the validation rules above.
 
+`tests/test_property_based.py` adds [Hypothesis](https://hypothesis.readthedocs.io/)
+property tests, each generating 100 random examples by default:
+
+- **Complete games**: random but rule-valid complete games (random mixes of
+  strikes, spares, and open frames, including all three 10th-frame variants),
+  asserting `score_game` never raises, always returns 10 fully resolved
+  scores, that the scores are non-decreasing, that no frame's running total
+  exceeds `30 * (frame number)`, and that the final score caps out at 300.
+- **Incomplete games**: random truncations of those same valid games,
+  asserting `score_game` never raises, that a `None` is never followed by a
+  non-`None` score, that the same per-frame upper bound holds, and that
+  every frame a truncated game *can* score agrees exactly with how the full
+  (untruncated) game scores that same frame.
+
+These are slower and randomized, so they're tagged with the `property`
+marker. Skip them for a fast feedback loop:
+
+```bash
+pytest -m "not property"
+```
+
+Control how many examples each property test runs with `--property-runs`
+(default 100, capped at 10000):
+
+```bash
+pytest tests/test_property_based.py --property-runs=1000
+```
+
+Each property test also prints up to 5 of its generated inputs (or all of
+them, if run fewer than 5 times) plus the total number of examples it ran,
+so you can see the randomization at work. Pytest captures stdout for
+passing tests by default, so add `-s` to see it:
+
+```bash
+pytest tests/test_property_based.py -s
+```
+
 ## CI / branch setup
 
 - `.github/workflows/tests.yml` runs the pytest suite on every push to the
