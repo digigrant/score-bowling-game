@@ -1,6 +1,6 @@
 # score-bowling-game
 
-A small Python library that scores a ten-pin bowling game.
+A small Python library that scores a ten-pin bowling game. Created by Grant Joyner (gejoyner@outlook.com)
 
 Features:
 - scoring logic for complete and incomplete games
@@ -177,7 +177,3 @@ pytest -s
 ## CI / branch setup
 - `.github/workflows/tests.yml` runs the pytest suite on every pull request targeting `main`.
 - `main` is protected: direct pushes are blocked, and merging requires the `test` check to pass (see repo Settings → Branches for the exact rule). Check the Actions tab for some examples of PRs I merged.
-
-# Thank you for taking the time to look!
-
-Author: Grant Joyner (gejoyner@outlook.com)
